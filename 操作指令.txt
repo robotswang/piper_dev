@@ -10,17 +10,9 @@ bash ~/piper_ws/src/piper_ros/can_activate.sh can0 1000000
 ros2 launch piper start_single_piper.launch.py can_port:=can0 auto_enable:=true gripper_exist:=true gripper_val_mutiple:=2
 ros2 launch piper_with_gripper_moveit demo.launch.py
 ros2 launch motion_planning_python_api motion_planning_python_api_tutorial.launch.py
-
 colcon build --packages-select motion_planning_python_api
 
 # 发坐标
-ros2 topic pub /red_ball_pose geometry_msgs/PoseStamped "header:
-  stamp: {sec: 0, nanosec: 0}
-  frame_id: 'base_link'
-pose:
-  position: {x: 0.4, y: 0.000, z: 0.3}
-  orientation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}"
-
 ros2 topic pub /red_ball_pose geometry_msgs/PoseStamped "header:
   stamp: {sec: 0, nanosec: 0}
   frame_id: 'base_link'
