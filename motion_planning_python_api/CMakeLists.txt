@@ -10,7 +10,6 @@ install(PROGRAMS
   scripts/push.py
   scripts/pull.py
   scripts/valve_arm.py
-  scripts/circle_demo.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

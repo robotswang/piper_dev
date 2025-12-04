@@ -18,14 +18,12 @@ joint_limits:
     max_velocity: 5.0
     has_acceleration_limits: true
     max_acceleration: 10.0
-    # Allow tiny tolerance to accommodate floating-point noise from controllers/start states
     min_position: -1e-04
   joint3:
     has_velocity_limits: true
     max_velocity: 5.0
     has_acceleration_limits: true
     max_acceleration: 10.0
-    # Allow tiny tolerance to accommodate floating-point noise from controllers/start states
     max_position: 1e-04
   joint4:
     has_velocity_limits: true
@@ -47,5 +45,5 @@ joint_limits:
     max_velocity: 1.0
     has_acceleration_limits: true
     max_acceleration: 2.0
-    # Allow tiny negative tolerance to accommodate floating-point noise from controllers
     min_position: -1e-04
+    max_position: 0.0351

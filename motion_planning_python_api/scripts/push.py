@@ -7,6 +7,7 @@ grasp_node.py
 import time
 import rclpy
 import copy
+import sys
 import numpy as np
 from rclpy.node import Node
 from rclpy.logging import get_logger
@@ -315,26 +316,26 @@ class GraspNode(Node):
             self.shutdown_node("Gripper open planning failed")
             return
         # ---------- 5.7 移动到抓取位置 ----------
-        target.pose.position.x += 0.2
-        target.pose.position.y += 0.15
+        # target.pose.position.x += 0.20
+        # target.pose.position.y += 0.15
 
 
-        self.arm.set_start_state_to_current_state()
-        self.arm.set_goal_state(pose_stamped_msg=target, pose_link=EE_LINK)
-        plan_result = self.arm.plan()
-        if plan_result:
-            self.logger.info("Moving to grasp position ...")
-            try:
-                self.moveit.execute(plan_result.trajectory, controllers=CONTROLLERS)
+        # self.arm.set_start_state_to_current_state()
+        # self.arm.set_goal_state(pose_stamped_msg=target, pose_link=EE_LINK)
+        # plan_result = self.arm.plan()
+        # if plan_result:
+        #     self.logger.info("Moving to grasp position ...")
+        #     try:
+        #         self.moveit.execute(plan_result.trajectory, controllers=CONTROLLERS)
                 
-            except Exception as e:
-                self.logger.error(f"Grasp execution failed: {str(e)}")
-                self.shutdown_node("Grasp execution failed")
-                return
-        else:
-            self.logger.error("Grasp planning failed")
-            self.shutdown_node("Grasp planning failed")
-            return
+        #     except Exception as e:
+        #         self.logger.error(f"Grasp execution failed: {str(e)}")
+        #         self.shutdown_node("Grasp execution failed")
+        #         return
+        # else:
+        #     self.logger.error("Grasp planning failed")
+        #     self.shutdown_node("Grasp planning failed")
+        #     return
 
         # ---------- 7. 返回零位姿 ----------
         self.logger.info("🔙 返回初始位置...")
@@ -372,7 +373,7 @@ class GraspNode(Node):
             self.logger.error("Gripper close planning failed")
             self.shutdown_node("Gripper close planning failed")
             return
-        
+
         # ---------- 8. 关闭节点 ----------
         self.shutdown_node("Grasp and handle rotation completed successfully")
 
@@ -381,6 +382,8 @@ class GraspNode(Node):
         self.logger.info(f"Shutting down node: {reason}")
         self.destroy_node()
         rclpy.shutdown()
+
+
 
 class CartesianMotionNode(Node):
     def __init__(self):
