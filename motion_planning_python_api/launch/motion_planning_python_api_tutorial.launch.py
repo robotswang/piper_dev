@@ -24,21 +24,29 @@ def generate_launch_description():
         )
         .to_moveit_configs()
     )
+    moveit_config = MoveItConfigsBuilder("piper", package_name="piper_with_gripper_moveit").to_moveit_configs()
+
 
     example_file = DeclareLaunchArgument(
         "example_file",
         #default_value="pull.py",
-        #default_value="push.py",
-        default_value="valve_arm.py",
+        default_value="push.py",
+        #default_value="valve_arm.py",
+        #default_value="circle_demo.py",
         description="Python API tutorial file name",
     )
 
     moveit_py_node = Node(
-        name="moveit_py",
+        name="moveit_py_grasp",
         package="motion_planning_python_api",
         executable=LaunchConfiguration("example_file"),
         output="both",
-        parameters=[moveit_config.to_dict()],
+        # Ensure simulated-time is used when running with Gazebo
+        parameters=[moveit_config.to_dict(), {"use_sim_time": True}],
+        # Preload small lib to initialize Xlib threading inside this process only
+        additional_env={
+            "LD_PRELOAD": "/home/wjh/piper_ws/src/motion_planning_python_api/scripts/libxinitthreads.so"
+        },
     )
 
     return LaunchDescription(

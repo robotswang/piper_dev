@@ -1,3 +1,4 @@
+import os
 from moveit_configs_utils import MoveItConfigsBuilder
 from moveit_configs_utils.launches import generate_moveit_rviz_launch
 
@@ -80,7 +81,7 @@ def my_generate_move_group_launch(ld, moveit_config):
         parameters=move_group_params,
         extra_debug_args=["--debug"],
         # Set the display variable, in case OpenGL code is used internally
-        additional_env={"DISPLAY": ":1"},
+        additional_env={"DISPLAY": os.environ.get("DISPLAY", ":0")},
     )
     return ld
 
