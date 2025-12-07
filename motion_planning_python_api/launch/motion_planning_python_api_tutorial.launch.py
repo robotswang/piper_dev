@@ -39,6 +39,10 @@ def generate_launch_description():
         executable=LaunchConfiguration("example_file"),
         output="both",
         parameters=[moveit_config.to_dict(), {"use_sim_time": True}],
+        additional_env={
+            "LD_PRELOAD": "/usr/lib/x86_64-linux-gnu/libpthread.so.0:/usr/lib/x86_64-linux-gnu/libX11.so.6",
+            # "LIBGL_ALWAYS_SOFTWARE": "1"
+        },
     )
 
     return LaunchDescription(
