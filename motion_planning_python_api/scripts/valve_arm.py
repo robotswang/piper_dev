@@ -19,6 +19,7 @@ from sensor_msgs.msg import JointState
 from moveit_msgs.srv import GetCartesianPath
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 from control_msgs.action import FollowJointTrajectory
+from action_msgs.msg import GoalStatus
 from builtin_interfaces.msg import Duration
 from tf_transformations import quaternion_multiply, quaternion_from_euler
 from moveit_msgs.srv import GetCartesianPath
@@ -276,6 +277,7 @@ class GraspNode(Node):
                 max_step=MAX_STEP,
                 jump_threshold=JUMP_THRESHOLD
             )
+            cartesian_node.destroy_node()
 
             if fraction >= 0.1:
                 self.logger.info(f"✅ 笛卡尔路径规划成功！完成度: {fraction:.2f}")
@@ -289,14 +291,39 @@ class GraspNode(Node):
                 joint_trajectory.joint_names = trajectory_msg.joint_trajectory.joint_names
                 joint_trajectory.points = trajectory_msg.joint_trajectory.points
                 joint_trajectory.header.frame_id = BASE_FRAME
-                joint_trajectory.header.stamp = self.get_clock().now().to_msg()
+                joint_trajectory.header.stamp.sec = 0
+                joint_trajectory.header.stamp.nanosec = 0
+
+                if not joint_trajectory.points:
+                    self.logger.error("❌ 笛卡尔轨迹点为空，无法发送")
+                    return False
+
+                last_time = 0.0
+                for point in joint_trajectory.points:
+                    current_time = (
+                        point.time_from_start.sec
+                        + point.time_from_start.nanosec * 1e-9
+                    )
+                    if current_time <= last_time:
+                        current_time = last_time + 0.2
+                        sec = int(current_time)
+                        nanosec = int((current_time - sec) * 1e9)
+                        point.time_from_start = Duration(sec=sec, nanosec=nanosec)
+                    last_time = current_time
+
+                    if not point.velocities:
+                        point.velocities = [0.0] * len(joint_trajectory.joint_names)
+                    if not point.accelerations:
+                        point.accelerations = [0.0] * len(joint_trajectory.joint_names)
 
                 if executor.send_trajectory(joint_trajectory):
                     self.logger.info("🎉 圆周运动执行完成！")
                     time.sleep(0.5)
                 else:
                     self.logger.error("❌ 轨迹执行失败")
+                    executor.destroy_node()
                     return False # <--- 修正：返回 False
+                executor.destroy_node()
             else:
                 self.logger.error(f"❌ 笛卡尔路径规划失败，覆盖率: {fraction:.2f}")
                 return False # <--- 修正：返回 False
@@ -357,7 +384,7 @@ class GraspNode(Node):
 
 class CartesianMotionNode(Node):
     def __init__(self):
-        super().__init__("cartesian_motion_node")
+        super().__init__(f"cartesian_motion_node_{int(time.time() * 1000)}")
         # 订阅 /joint_states
         self.joint_state = None
         self.joint_state_sub = self.create_subscription(
@@ -407,8 +434,10 @@ class CartesianMotionNode(Node):
 
 
 class TrajectoryExecutor(Node):
-    def __init__(self, action_name="/arm_controller/follow_joint_trajectory"):
-        super().__init__("trajectory_executor")
+    def __init__(self, action_name="/arm_controller/follow_joint_trajectory", node_name=None):
+        if node_name is None:
+            node_name = f"trajectory_executor_{int(time.time() * 1000)}"
+        super().__init__(node_name)
         self._action_client = ActionClient(self, FollowJointTrajectory, action_name)
         self._server_ready = False
         if not self._action_client.wait_for_server(timeout_sec=5.0):
@@ -444,13 +473,13 @@ class TrajectoryExecutor(Node):
         rclpy.spin_until_future_complete(self, result_future)
 
         result = result_future.result()
-        # --- 修复: 使用标准 ROS 2 Action 结果 ---
-        if result.status == result.Result.SUCCESSFUL: 
+        if result.status == GoalStatus.STATUS_SUCCEEDED:
             self.get_logger().info("轨迹执行成功！")
             return True
-        else:
-            self.get_logger().error(f"轨迹执行失败，错误码: {result.error_code}")
-            return False   
+
+        error_code = result.result.error_code
+        self.get_logger().error(f"轨迹执行失败，错误码: {error_code}")
+        return False
         
 def main():
     rclpy.init()

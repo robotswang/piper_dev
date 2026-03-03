@@ -28,8 +28,8 @@ def generate_launch_description():
     example_file = DeclareLaunchArgument(
         "example_file",
         #default_value="pull.py",
-        default_value="push.py",
-        #default_value="valve_arm.py",
+        #default_value="push.py",
+        default_value="valve_arm.py",
         description="Python API tutorial file name",
     )
 
@@ -38,7 +38,7 @@ def generate_launch_description():
         package="motion_planning_python_api",
         executable=LaunchConfiguration("example_file"),
         output="both",
-        parameters=[moveit_config.to_dict(), {"use_sim_time": True}],
+        parameters=[moveit_config.to_dict(), {"use_sim_time": False}],
         additional_env={
             "LD_PRELOAD": "/usr/lib/x86_64-linux-gnu/libpthread.so.0:/usr/lib/x86_64-linux-gnu/libX11.so.6",
             # "LIBGL_ALWAYS_SOFTWARE": "1"
