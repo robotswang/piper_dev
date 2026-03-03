@@ -9,6 +9,8 @@ import time
 import rclpy
 import copy
 import numpy as np
+import ctypes
+ctypes.CDLL('libX11.so').XInitThreads()
 from rclpy.node import Node
 from rclpy.logging import get_logger
 from geometry_msgs.msg import PoseStamped
@@ -71,7 +73,7 @@ class GraspNode(Node):
         # --- 循环执行抓取和转动 ---
         # ----------------------------------------------
         
-        NUM_CYCLES = 2  # <--- 在这里自定义循环次数
+        NUM_CYCLES = 1  # <--- 在这里自定义循环次数
         self.logger.info(f"将执行 {NUM_CYCLES} 次抓取-转动循环...")
 
         for i in range(NUM_CYCLES):

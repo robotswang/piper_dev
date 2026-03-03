@@ -29,7 +29,8 @@ def generate_launch_description():
         "example_file",
         #default_value="pull.py",
         #default_value="push.py",
-        default_value="valve_arm.py",
+        #default_value="valve_arm.py",
+        default_value="valve_arm_cw.py",
         description="Python API tutorial file name",
     )
 
