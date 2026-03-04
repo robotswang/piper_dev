@@ -39,6 +39,15 @@ GRIPPER_GROUP = "gripper"     # SRDF <group name="gripper">
 CONTROLLERS = []              # 可根据 moveit_controllers.yaml 设置控制器名称
 # --------------------------------------------
 
+"""
+ros2 topic pub /red_ball_pose geometry_msgs/PoseStamped "header:
+  stamp: {sec: 0, nanosec: 0}
+  frame_id: 'base_link'
+pose:
+  position: {x: 0.4, y: 0.0, z: 0.42}
+  orientation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}"
+"""
+
 class GraspNode(Node):
     def __init__(self):
         super().__init__('grasp_node')
@@ -184,7 +193,7 @@ class GraspNode(Node):
         except Exception as e:
             self.logger.error(f"[Cycle] 抓夹打开执行失败: {str(e)}")
             return False # <--- 修正：返回 False
-
+        
         # ---------- 3. 移动到抓取位置 ----------
         self.logger.info("[Cycle] 3. 移动到抓取位置 ...")
         # 【重要】target 是一个对象。我们必须在

@@ -12,15 +12,7 @@ ros2 launch piper_with_gripper_moveit demo.launch.py
 ros2 launch motion_planning_python_api motion_planning_python_api_tutorial.launch.py
 colcon build --packages-select motion_planning_python_api
 
-# 发坐标，逆时针转动
-ros2 topic pub /red_ball_pose geometry_msgs/PoseStamped "header:
-  stamp: {sec: 0, nanosec: 0}
-  frame_id: 'base_link'
-pose:
-  position: {x: 0.4, y: 0.0, z: 0.42}
-  orientation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}"
-
-# 发坐标，顺时针转动
+# 发坐标
 ros2 topic pub /red_ball_pose geometry_msgs/PoseStamped "header:
   stamp: {sec: 0, nanosec: 0}
   frame_id: 'base_link'

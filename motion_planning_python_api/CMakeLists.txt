@@ -11,6 +11,7 @@ install(PROGRAMS
   scripts/pull.py
   scripts/valve_arm.py
   scripts/valve_arm_cw.py
+  scripts/valve_arm_pipe.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
