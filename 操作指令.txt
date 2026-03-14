@@ -1,5 +1,6 @@
 相机启动
 ros2 launch ascamera hp60c.launch.py
+
 查看图像
 ros2 run rqt_image_view rqt_image_view
 python3 ~/piper_ws/src/motion_planning_python_api/scripts/vision.py
