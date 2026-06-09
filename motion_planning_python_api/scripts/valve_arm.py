@@ -158,10 +158,22 @@ class GraspNode(Node):
                 return
             self.logger.info(f"--- cycle {cycle + 1} done ---")
             time.sleep(1.0)
+        
 
+        # 指定后置位姿为变量
+        px = 0.25
+        py = -0.1
+        pz = 0.42
+        proll = 1.57
+        ppitch = 0.0
+        pyaw = 1.57
+        self._send_pos(px, py, pz, proll, ppitch, pyaw, GRIPPER_CLOSE, settle=2.0)
+        self.logger.info("ready to ahead")
+        self._send_pos(px+0.05, py, pz, proll, ppitch, pyaw, GRIPPER_CLOSE, settle=2.0)
+        self._send_pos(px, py, pz, proll, ppitch, pyaw, GRIPPER_CLOSE, settle=2.0)
+        
         self.logger.info("returning home and closing gripper")
         self._send_joints(ZERO_JOINTS, settle=2.5)
-        self._send_gripper(GRIPPER_CLOSE)
         self._shutdown("all cycles completed")
 
     def _do_cycle(self, target: Pose, roll, pitch, yaw) -> bool:
